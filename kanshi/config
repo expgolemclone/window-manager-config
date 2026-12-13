@@ -1,0 +1,10 @@
+profile docked {
+    output "ASUSTek COMPUTER INC ASUS VA32U 0x00015DB6" mode 3840x2160@30Hz transform 90 position 0,0 scale 1.5
+    output "LG Electronics LG HDR 4K 601NTRLN4694" mode 3840x2160@30Hz transform 90 position 1440,0 scale 1.5
+    output "LG Electronics LG Ultra HD 0x00009D2A" mode 3840x2160@30Hz transform 270 position 2880,0 scale 1.5
+    output eDP-1 disable
+}
+
+profile laptop {
+    output eDP-1 enable position 0,0
+}

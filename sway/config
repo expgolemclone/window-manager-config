@@ -1,0 +1,66 @@
+set $mod Mod1
+set $term wezterm start --always-new-process
+output * bg #000000 solid_color
+input type:keyboard xkb_layout jp
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 0
+gaps outer 0
+focus_follows_mouse no
+mouse_warping container
+client.focused #00ffff #00ffff #000000 #00ffff #00ffff
+client.unfocused #565e65 #565e65 #ffffff #565e65 #565e65
+client.focused_inactive #565e65 #565e65 #ffffff #565e65 #565e65
+default_orientation auto
+floating_modifier $mod normal
+bindsym Mod4+t exec $term --cwd "$DEV_ROOT"
+bindsym Mod4+f exec chromium --new-window
+bindsym Mod4+space exec fuzzel
+bindsym Mod4+l exec swaylock -c 000000
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+bindsym $mod+q kill
+bindsym $mod+m move scratchpad
+bindsym $mod+Shift+m scratchpad show
+bindsym $mod+t floating toggle
+bindsym $mod+Shift+f fullscreen toggle
+bindsym $mod+Shift+Return exec swaymsg -t get_tree | jq -r -f "$HOME/.config/sway/primary.jq" | xargs -r swaymsg swap container with con_id
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+Left move left, layout stacking
+bindsym $mod+Down move down, layout stacking
+bindsym $mod+Up move up, layout stacking
+bindsym $mod+Right move right, layout stacking
+bindsym $mod+semicolon layout default
+bindsym $mod+bracketleft focus prev
+bindsym $mod+bracketright focus next
+bindsym $mod+Shift+bracketleft focus prev sibling
+bindsym $mod+Shift+bracketright focus next sibling
+bindsym $mod+equal resize grow width 5 ppt
+bindsym $mod+minus resize shrink width 5 ppt
+bindsym $mod+Shift+equal resize grow height 5 ppt
+bindsym $mod+Shift+minus resize shrink height 5 ppt
+bindsym $mod+x layout splith
+bindsym $mod+y layout splitv
+bindsym $mod+1 workspace number 1
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+r layout default
+bindsym $mod+Shift+p mode passthrough
+mode passthrough {
+    bindsym $mod+Shift+p mode default
+}
+bindsym $mod+Shift+o reload
+bindsym $mod+Shift+Escape exit
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
+exec kanshi
+exec fcitx5 -d
