@@ -2,14 +2,14 @@
 
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
-use komorebi_config::{
+use std::path::PathBuf;
+use window_manager_config::{
     config,
     entry::{Identity, validate_identity},
     log::Log,
     restart,
     windows::{display, privilege, service},
 };
-use std::path::PathBuf;
 
 #[derive(Parser)]
 #[command(version, about = "Native helpers for komorebi configuration")]
@@ -99,7 +99,7 @@ fn main() {
     let code = match execute(Cli::parse().command) {
         Ok(code) => code,
         Err(error) => {
-            eprintln!("komorebi-config: {error:#}");
+            eprintln!("window-manager-config: {error:#}");
             1
         }
     };

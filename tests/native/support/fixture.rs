@@ -64,7 +64,7 @@ fn main() {
                 .unwrap();
             let mut command = Command::new(env::current_exe().unwrap());
             command.args(["tree", &args[1]]);
-            let job = komorebi_config::process::start(command, &log).unwrap();
+            let job = window_manager_config::process::start(command, &log).unwrap();
             if args[0] == "nested-stay" {
                 thread::sleep(Duration::from_secs(60));
             }
@@ -78,7 +78,8 @@ fn main() {
         }
         "environment" => print!("{}", env::var(&args[1]).unwrap_or_default()),
         "lock" => {
-            let lock = komorebi_config::windows::privilege::RestartLock::named(&args[1]).unwrap();
+            let lock =
+                window_manager_config::windows::privilege::RestartLock::named(&args[1]).unwrap();
             std::process::exit(if lock.is_some() { 0 } else { 8 });
         }
         _ => panic!("unknown fixture mode"),

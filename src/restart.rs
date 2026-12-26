@@ -278,7 +278,7 @@ impl Backend for Native<'_> {
         // Publish the preflighted file only after the old daemon has stopped watching it.
         let startup = prepared
             .startup
-            .with_file_name("komorebi-config.generated.json");
+            .with_file_name("window-manager-config.generated.json");
         std::fs::rename(&prepared.startup, &startup).context("publishing startup configuration")?;
         self.log
             .event("starting komorebi with upstream background launcher")?;

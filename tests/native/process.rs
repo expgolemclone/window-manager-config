@@ -1,9 +1,3 @@
-use komorebi_config::{
-    log::Log,
-    process,
-    restart::STARTUP_TIMEOUT,
-    windows::{privilege::RestartLock, processes},
-};
 use std::{
     ffi::OsStr,
     fs,
@@ -12,6 +6,12 @@ use std::{
     process::{Command, Stdio},
     thread,
     time::{Duration, Instant},
+};
+use window_manager_config::{
+    log::Log,
+    process,
+    restart::STARTUP_TIMEOUT,
+    windows::{privilege::RestartLock, processes},
 };
 use windows::Win32::{
     Foundation::{CloseHandle, ERROR_INVALID_PARAMETER, WAIT_OBJECT_0},
@@ -399,7 +399,7 @@ fn named_lock_serializes_separate_processes() {
 #[test]
 fn early_restart_errors_are_logged_even_with_nul_output_handles() {
     let temporary = tempfile::tempdir().unwrap();
-    let status = Command::new(env!("CARGO_BIN_EXE_komorebi-config"))
+    let status = Command::new(env!("CARGO_BIN_EXE_window-manager-config"))
         .args(["restart", "--config-directory"])
         .arg(temporary.path())
         .env("LOCALAPPDATA", temporary.path())
@@ -419,7 +419,7 @@ fn early_restart_errors_are_logged_even_with_nul_output_handles() {
 #[cfg(not(debug_assertions))]
 #[test]
 fn release_entrypoint_does_not_allocate_a_console() {
-    let image = fs::read(env!("CARGO_BIN_EXE_komorebi-config")).unwrap();
+    let image = fs::read(env!("CARGO_BIN_EXE_window-manager-config")).unwrap();
     let pe = u32::from_le_bytes(image[0x3c..0x40].try_into().unwrap()) as usize;
     assert_eq!(&image[pe..pe + 4], b"PE\0\0");
     let subsystem = pe + 24 + 68;
@@ -432,7 +432,7 @@ fn release_entrypoint_does_not_allocate_a_console() {
 #[test]
 fn cli_help_and_version_are_native_and_do_not_start_the_desktop() {
     for argument in ["--help", "--version"] {
-        let result = Command::new(env!("CARGO_BIN_EXE_komorebi-config"))
+        let result = Command::new(env!("CARGO_BIN_EXE_window-manager-config"))
             .arg(argument)
             .output()
             .unwrap();
@@ -440,10 +440,10 @@ fn cli_help_and_version_are_native_and_do_not_start_the_desktop() {
         assert!(
             String::from_utf8(result.stdout)
                 .unwrap()
-                .contains("komorebi-config")
+                .contains("window-manager-config")
         );
     }
-    let result = Command::new(env!("CARGO_BIN_EXE_komorebi-config"))
+    let result = Command::new(env!("CARGO_BIN_EXE_window-manager-config"))
         .args(["restart", "--origin-sid", "S-1-5"])
         .output()
         .unwrap();

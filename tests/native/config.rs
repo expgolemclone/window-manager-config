@@ -1,9 +1,9 @@
-use komorebi_config::config::{read, schema_version};
 use serde_json::{Value, json};
 use std::{
     fs,
     path::{Path, PathBuf},
 };
+use window_manager_config::config::{read, schema_version};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -85,19 +85,19 @@ fn schema_version_rejects_missing_malformed_and_foreign_urls() {
 
 #[test]
 fn configuration_directory_is_explicit_absolute_and_complete() {
-    assert!(komorebi_config::config::directory(Path::new(".")).is_err());
+    assert!(window_manager_config::config::directory(Path::new(".")).is_err());
     let temporary = tempfile::tempdir().unwrap();
     let directory = temporary.path().join("日本語's configuration");
     fs::create_dir(&directory).unwrap();
-    assert!(komorebi_config::config::directory(&directory).is_err());
+    assert!(window_manager_config::config::directory(&directory).is_err());
     fs::write(directory.join("komorebi.json"), "{}\n").unwrap();
-    assert!(komorebi_config::config::directory(&directory).is_err());
+    assert!(window_manager_config::config::directory(&directory).is_err());
     fs::write(directory.join("whkdrc"), ".shell cmd\n").unwrap();
     assert_eq!(
-        komorebi_config::config::directory(&directory).unwrap(),
+        window_manager_config::config::directory(&directory).unwrap(),
         directory.canonicalize().unwrap()
     );
-    assert!(komorebi_config::config::directory(&directory.join("komorebi.json")).is_err());
+    assert!(window_manager_config::config::directory(&directory.join("komorebi.json")).is_err());
 }
 
 fn check_text(path: &Path) {

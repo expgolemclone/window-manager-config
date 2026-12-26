@@ -1,4 +1,6 @@
-use komorebi_config::{
+use serde_json::{Value, json};
+use std::{fs, path::Path, process::Command, time::Duration};
+use window_manager_config::{
     config,
     log::Log,
     model,
@@ -6,8 +8,6 @@ use komorebi_config::{
     restart::{self, Backend, Native},
     windows::{display, processes},
 };
-use serde_json::{Value, json};
-use std::{fs, path::Path, process::Command, time::Duration};
 
 fn komorebic(arguments: &[&str]) -> Command {
     let mut command = Command::new(which::which("komorebic.exe").unwrap());

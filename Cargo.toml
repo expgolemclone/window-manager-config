@@ -1,6 +1,6 @@
 [package]
-name = "komorebi-config"
-version = "0.1.1"
+name = "window-manager-config"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.98"
 publish = false
@@ -38,7 +38,7 @@ process-tests = []
 live-tests = ["process-tests"]
 
 [[bin]]
-name = "komorebi-config"
+name = "window-manager-config"
 path = "src/main.rs"
 
 [[bin]]

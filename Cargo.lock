@@ -393,21 +393,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "komorebi-config"
-version = "0.1.1"
-dependencies = [
- "anyhow",
- "clap",
- "jsonschema",
- "process-wrap",
- "serde",
- "serde_json",
- "tempfile",
- "which",
- "windows",
-]
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -930,6 +915,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bae2f2b2b816647a1cab1acc91f5bd20812d53cb344382635ec2181940c8034f"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "window-manager-config"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "jsonschema",
+ "process-wrap",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "which",
+ "windows",
 ]
 
 [[package]]

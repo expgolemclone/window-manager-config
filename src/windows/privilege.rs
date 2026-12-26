@@ -139,7 +139,7 @@ pub struct RestartLock(Handle);
 
 impl RestartLock {
     pub fn acquire() -> Result<Option<Self>> {
-        Self::named("Local\\komorebi-config-restart")
+        Self::named("Local\\window-manager-config-restart")
     }
 
     pub fn named(name: &str) -> Result<Option<Self>> {
