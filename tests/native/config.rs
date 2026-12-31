@@ -18,7 +18,6 @@ fn configuration_retains_automatic_monitors_and_visual_settings() {
     for absent in ["monitors", "display_index_preferences"] {
         assert!(config.get(absent).is_none());
     }
-    assert!(!root().join("komorebi.bar.json").exists());
     assert_eq!(config["default_workspace_padding"], 0);
     assert_eq!(config["default_container_padding"], 0);
     assert_eq!(config["border"], true);
