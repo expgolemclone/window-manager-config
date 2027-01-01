@@ -4,7 +4,7 @@
   "transparency": true,
   "center_taskbar": true,
   "desktop_icons": false,
-  "cursor_scheme": "Windows Black (extra large)",
+  "cursor_scheme": "Windows Inverted (extra large)",
   "wallpaper": "wallpaper/blue-glass.jpg",
   "windhawk_hosts": [
     "explorer.exe",
