@@ -11,7 +11,7 @@ For the cross-monitor minimize fix, run `cargo build --locked --release -p komor
 
 The scheduled task `\komorebi` is managed by [task-management](https://github.com/expgolemclone/task-management). It runs the installed helper through `task-runner.exe`, elevated, after logon. Register or update it locally with the selected deployment profile. [AutoHotkey](https://github.com/expgolemclone/input-config) owns monitor-change restart requests, not this helper.
 
-Restart validates the generated monitor configuration, asks komorebi to restore hidden windows and stop, then verifies the new daemons and layouts. It does not reset displays or start komorebi-bar. Logs: `%LOCALAPPDATA%/komorebi/restart.log`.
+Restart validates the configuration before stopping komorebi, then verifies the daemons and layouts. Link `appearance.local.json` to [glass.json](glass.json) to enable one translucent bar per monitor and the glass window style on this PC. Remove the link and restart to restore the defaults. Logs: `%LOCALAPPDATA%/komorebi/restart.log`.
 
 The `--recover-display` option additionally resets the display adapter and restarts the Night Light service. Use only for deliberate graphics recovery; displays briefly go dark.
 

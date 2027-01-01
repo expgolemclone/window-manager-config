@@ -1,0 +1,39 @@
+{
+  "komorebi": {
+    "default_workspace_padding": 4,
+    "default_container_padding": 4,
+    "border_width": 1,
+    "border_style": "Rounded",
+    "border_colours": {
+      "single": "#96CBFF",
+      "stack": "#96CBFF",
+      "monocle": "#96CBFF",
+      "floating": "#96CBFF",
+      "unfocused": "#344760"
+    },
+    "animation": {
+      "enabled": { "movement": true },
+      "style": "EaseOutCubic",
+      "duration": 150,
+      "fps": 60
+    }
+  },
+  "bar": {
+    "height": 46,
+    "font_family": "Segoe UI Variable Text Semibold",
+    "font_size": 13,
+    "icon_scale": 1.32,
+    "transparency_alpha": 160,
+    "padding": { "horizontal": 14, "vertical": 0 },
+    "max_label_width": 365,
+    "theme": { "palette": "Base16", "name": "Nord", "accent": "Base06" },
+    "left_widgets": [
+      { "Komorebi": { "focused_container": { "enable": true, "display": "IconAndText" } } }
+    ],
+    "right_widgets": [
+      { "Komorebi": { "layout": { "enable": true, "display": "Icon" } } },
+      { "Date": { "enable": true, "format": { "Custom": "%-m月%-d日" }, "label_prefix": "None" } },
+      { "Time": { "enable": true, "format": "TwentyFourHourWithoutSeconds", "label_prefix": "None" } }
+    ]
+  }
+}

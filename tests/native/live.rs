@@ -62,7 +62,7 @@ fn installed_preflight_rejects_invalid_configuration() {
 }
 
 #[test]
-fn restart_preflight_accepts_hotkey_command_whitespace_changes() {
+fn restart_preflight_accepts_hotkey_whitespace_and_checks_optional_bars() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let temporary = tempfile::tempdir().unwrap();
     fs::copy(
@@ -80,16 +80,24 @@ fn restart_preflight_accepts_hotkey_command_whitespace_changes() {
         log: &log,
     };
     native.prepare(false).unwrap();
+
+    let appearance = temporary.path().join("appearance.local.json");
+    fs::copy(root.join("glass.json"), &appearance).unwrap();
+    native.prepare(false).unwrap();
+    fs::write(appearance, br#"{"komorebi": {}, "bar": {"height": "bad"}}"#).unwrap();
+    let error = native.prepare(false).err().expect("invalid bar accepted");
+    assert!(error.to_string().contains("komorebi-bar"));
 }
 
 #[test]
 fn direct_restart_verifies_daemon_monitors_layouts_processes_and_application_rules() {
     let root = config::directory(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
     let log = Log::application().unwrap();
+    let bars = root.join("appearance.local.json").is_file();
     restart::run(&Native { root, log: &log }, false).unwrap();
     let screens = display::screens().unwrap();
     let state = capture(komorebic(&["state"]), Duration::from_secs(10)).unwrap();
-    model::verify_state(&state, &screens).unwrap();
+    model::verify_state(&state, &screens, bars).unwrap();
     let managed = [
         which::which("komorebi.exe")
             .unwrap()

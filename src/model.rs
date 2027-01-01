@@ -83,7 +83,13 @@ struct State {
 struct Monitor {
     #[serde(rename = "size")]
     screen: Screen,
+    work_area_offset: Option<WorkAreaOffset>,
     workspaces: Ring<Workspace>,
+}
+
+#[derive(Deserialize)]
+struct WorkAreaOffset {
+    top: i32,
 }
 
 #[derive(Deserialize)]
@@ -133,7 +139,7 @@ pub fn focused_hwnd(json: &[u8]) -> Result<isize> {
     Ok(window.hwnd)
 }
 
-pub fn verify_state(json: &[u8], screens: &[Screen]) -> Result<()> {
+pub fn verify_state(json: &[u8], screens: &[Screen], bars: bool) -> Result<()> {
     let state: State = serde_json::from_slice(json).context("invalid komorebi state JSON")?;
     let mut actual: Vec<_> = state.monitors.elements.iter().map(|m| m.screen).collect();
     actual.sort();
@@ -146,6 +152,15 @@ pub fn verify_state(json: &[u8], screens: &[Screen]) -> Result<()> {
             monitor.workspaces.elements.len() == 1,
             "monitor {index} must have exactly one workspace"
         );
+        if bars {
+            ensure!(
+                monitor
+                    .work_area_offset
+                    .as_ref()
+                    .is_some_and(|offset| offset.top > 0),
+                "monitor {index} has not reserved space for its bar"
+            );
+        }
         let actual = &monitor.workspaces.elements[0].layout;
         let wanted = json!({ "Default": monitor.screen.size.layout()? });
         ensure!(
@@ -221,9 +236,17 @@ mod tests {
             "Rows"
         );
         state["monitors"]["elements"] = Value::Array(monitors);
-        verify_state(&serde_json::to_vec(&state).unwrap(), &screens).unwrap();
+        let verify =
+            |state: &Value, bars| verify_state(&serde_json::to_vec(state).unwrap(), &screens, bars);
+        verify(&state, false).unwrap();
+        for monitor in state["monitors"]["elements"].as_array_mut().unwrap() {
+            monitor["work_area_offset"] = json!({"top": 46});
+        }
+        verify(&state, true).unwrap();
+        state["monitors"]["elements"][1]["work_area_offset"] = Value::Null;
+        assert!(verify(&state, true).is_err());
         state["monitors"]["elements"][1]["size"]["left"] = json!(-900);
-        assert!(verify_state(&serde_json::to_vec(&state).unwrap(), &screens).is_err());
+        assert!(verify(&state, false).is_err());
         assert!(configure_monitors(&mut config, &[]).is_err());
         assert!(configure_monitors(&mut config, &[screen(0, 0, 100)]).is_err());
     }
@@ -234,9 +257,9 @@ mod tests {
         let mut state = state();
         state["monitors"]["elements"][0]["workspaces"]["elements"][0]["layout"]["Default"] =
             json!("BSP");
-        assert!(verify_state(&serde_json::to_vec(&state).unwrap(), &screens).is_err());
+        assert!(verify_state(&serde_json::to_vec(&state).unwrap(), &screens, false).is_err());
         state["monitors"]["elements"][0]["workspaces"]["elements"] = json!([]);
-        assert!(verify_state(&serde_json::to_vec(&state).unwrap(), &screens).is_err());
+        assert!(verify_state(&serde_json::to_vec(&state).unwrap(), &screens, false).is_err());
     }
 
     #[test]

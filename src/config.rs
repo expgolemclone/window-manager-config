@@ -1,5 +1,6 @@
 use anyhow::{Context, Result, ensure};
-use serde_json::Value;
+use serde::Deserialize;
+use serde_json::{Map, Value};
 use std::{
     env, fs,
     path::{Path, PathBuf},
@@ -42,6 +43,27 @@ pub fn read(root: &Path) -> Result<Value> {
     let path = root.join("komorebi.json");
     serde_json::from_slice(&fs::read(&path).with_context(|| format!("reading {}", path.display()))?)
         .context("invalid komorebi.json")
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Appearance {
+    komorebi: Map<String, Value>,
+    bar: Map<String, Value>,
+}
+
+pub(crate) fn apply_appearance(root: &Path, config: &mut Value) -> Result<Option<Value>> {
+    let path = root.join("appearance.local.json");
+    if !path.try_exists()? {
+        return Ok(None);
+    }
+    let appearance: Appearance = serde_json::from_slice(&fs::read(&path)?)
+        .with_context(|| format!("reading {}", path.display()))?;
+    config
+        .as_object_mut()
+        .context("komorebi.json must be an object")?
+        .extend(appearance.komorebi);
+    Ok(Some(Value::Object(appearance.bar)))
 }
 
 pub fn schema_version(config: &Value) -> Result<&str> {

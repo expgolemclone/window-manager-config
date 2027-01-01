@@ -133,6 +133,7 @@ fn maintained_native_sources_and_configuration_are_utf8_lf() {
         ".gitignore",
         ".gitattributes",
         "komorebi.json",
+        "glass.json",
         "whkdrc",
     ] {
         check_text(&root().join(name));
