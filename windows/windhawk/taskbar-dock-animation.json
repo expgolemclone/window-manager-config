@@ -9,6 +9,6 @@
   "DisableVerticalBounce": 0,
   "TaskbarLabelsMode": 0,
   "ExcludeSystemButtonsMode": 0,
-  "LerpSpeed": 60,
+  "LerpSpeed": 32,
   "DisableBounce": 1
 }

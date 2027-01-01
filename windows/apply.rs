@@ -3,7 +3,7 @@ use serde::Deserialize;
 use std::{
     collections::BTreeMap,
     env, fs,
-    path::Path,
+    path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
 use window_manager_config::{
@@ -28,10 +28,11 @@ use windows::{
 use windows_registry::{CURRENT_USER, LOCAL_MACHINE, Transaction, Value};
 
 #[derive(Deserialize)]
-#[serde(untagged)]
+#[serde(untagged, deny_unknown_fields)]
 enum Setting {
     Text(String),
     Number(u32),
+    Background { background_image: PathBuf },
 }
 
 fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction) -> Result<()> {
@@ -85,16 +86,26 @@ fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction) -> Result<()> {
             .write()
             .transaction(tx)
             .open("Settings")?;
-        let desired: BTreeMap<_, _> = settings
-            .into_iter()
-            .map(|(name, setting)| {
-                let value = match setting {
-                    Setting::Text(s) => Value::from(s.as_str()),
-                    Setting::Number(n) => Value::from(n),
-                };
-                (name, value)
-            })
-            .collect();
+        let mut desired = BTreeMap::new();
+        for (name, setting) in settings {
+            let value = match setting {
+                Setting::Text(s) => Value::from(s.as_str()),
+                Setting::Number(n) => Value::from(n),
+                Setting::Background { background_image } => {
+                    let image = root.join(background_image);
+                    ensure!(image.is_file(), "missing background: {}", image.display());
+                    let path = image
+                        .to_str()
+                        .context("invalid image path")?
+                        .replace('&', "&amp;");
+                    let style = format!(
+                        r#"Background:=<ImageBrush Stretch="Uniform" ImageSource="{path}"/>"#
+                    );
+                    Value::from(style.as_str())
+                }
+            };
+            desired.insert(name, value);
+        }
         let current: BTreeMap<_, _> = target.values()?.collect();
         if current != desired {
             for name in current.keys().filter(|name| !desired.contains_key(*name)) {

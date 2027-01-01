@@ -1,14 +1,14 @@
 {
-  "default_workspace_padding": 6,
+  "default_workspace_padding": 8,
   "default_container_padding": 6,
   "border_width": 1,
   "border_style": "Rounded",
   "border_colours": {
-    "single": "#E4E7F4",
-    "stack": "#E4E7F4",
-    "monocle": "#E4E7F4",
-    "floating": "#E4E7F4",
-    "unfocused": "#343448"
+    "single": "#ADB2BC",
+    "stack": "#ADB2BC",
+    "monocle": "#ADB2BC",
+    "floating": "#ADB2BC",
+    "unfocused": "#38383D"
   },
   "animation": {
     "enabled": {

@@ -1,4 +1,19 @@
 {
-  "theme": "Raycast",
+  "theme": "OS26 Tahoe App Launcher_variant_DarkCenter",
+  "styleConstants[0]": "IconBackground=<SolidColorBrush Color=\"#1FFFFFFF\"/>",
+  "styleConstants[1]": "IconBorder=<SolidColorBrush Color=\"#30FFFFFF\"/>",
+  "controlStyles[0].target": "StartMenu.SearchBoxToggleButton#SearchBoxToggleButton > Grid > ContentPresenter#ContentPresenter > TextBlock#PlaceholderText",
+  "controlStyles[0].styles[0]": "Text=アプリ",
+  "controlStyles[0].styles[1]": "FontSize=23",
+  "controlStyles[0].styles[2]": "FontWeight=SemiBold",
+  "controlStyles[1].target": "Grid#MainMenu > Border#AcrylicBorder, Grid#BorderGrid > Border#AppBorder, Grid#BorderGrid > Border#AccentAppBorder",
+  "controlStyles[1].styles[0]": "Background:=<WindhawkBlur BlurAmount=\"16\" TintColor=\"#761E1E1E\"/>",
+  "controlStyles[1].styles[1]": "BorderThickness=1",
+  "controlStyles[1].styles[2]": "BorderBrush=#38FFFFFF",
+  "controlStyles[2].target": "Cortana.UI.Views.TaskbarSearchPage > Grid#RootGrid",
+  "controlStyles[2].styles[0]": "Margin=0",
+  "controlStyles[3].target": "Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox",
+  "controlStyles[3].styles[0]": "Foreground=#F5F5F7",
+  "controlStyles[3].styles[1]": "FontSize=22",
   "disableNewStartMenuLayout": "default"
 }

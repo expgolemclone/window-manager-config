@@ -1,3 +1,10 @@
 {
-  "theme": "FrostyGlass"
+  "theme": "OS26 Tahoe Glass",
+  "controlStyles[0].target": "Grid#NotificationCenterGrid, Grid#CalendarCenterGrid, Grid#ControlCenterRegion, Border#ItemOpaquePlating",
+  "controlStyles[0].styles[0]": "BorderThickness=1",
+  "controlStyles[0].styles[1]": "BorderBrush=#38FFFFFF",
+  "controlStyles[1].target": "Grid#ControlCenterRegion, Grid#MediaTransportControlsRegion",
+  "controlStyles[1].styles[0]": "Background:=<WindhawkBlur BlurAmount=\"16\" TintColor=\"#761E1E1E\"/>",
+  "controlStyles[2].target": "Windows.UI.Xaml.Controls.TextBlock",
+  "controlStyles[2].styles[0]": "FontWeight=Normal"
 }
