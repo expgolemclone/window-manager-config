@@ -3,7 +3,7 @@
 
 # Reload whkd configuration
 alt + o                 : taskkill /f /im whkd.exe && start /b whkd
-alt + shift + o         : komorebic replace-configuration "%KOMOREBI_CONFIG_HOME%\komorebi.json"
+alt + shift + o         : start "" /b "window-manager-config.exe" reload
 
 alt + i                 : komorebic toggle-shortcuts
 

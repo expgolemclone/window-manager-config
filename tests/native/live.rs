@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use std::{fs, path::Path, process::Command, time::Duration};
+use std::{fs, path::PathBuf, process::Command, time::Duration};
 use window_manager_config::{
     config,
     log::Log,
@@ -9,6 +9,10 @@ use window_manager_config::{
     windows::{display, processes},
 };
 
+fn config_root() -> PathBuf {
+    config::directory(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("windows")).unwrap()
+}
+
 fn komorebic(arguments: &[&str]) -> Command {
     let mut command = Command::new(which::which("komorebic.exe").unwrap());
     command.args(arguments);
@@ -17,7 +21,7 @@ fn komorebic(arguments: &[&str]) -> Command {
 
 #[test]
 fn installed_schema_accepts_the_configuration() {
-    let root = config::directory(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let root = config_root();
     let mut configuration = config::read(&root).unwrap();
     let version = capture(komorebic(&["--version"]), Duration::from_secs(10)).unwrap();
     assert_eq!(
@@ -47,7 +51,7 @@ fn installed_schema_accepts_the_configuration() {
 
 #[test]
 fn installed_preflight_rejects_invalid_configuration() {
-    let root = config::directory(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let root = config_root();
     let temporary = tempfile::tempdir().unwrap();
     let invalid = temporary.path().join("invalid.json");
     fs::write(&invalid, br#"{"border_width":"not a number"}"#).unwrap();
@@ -62,8 +66,8 @@ fn installed_preflight_rejects_invalid_configuration() {
 }
 
 #[test]
-fn restart_preflight_accepts_hotkey_whitespace_and_checks_optional_bars() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+fn restart_preflight_accepts_hotkey_command_whitespace_changes() {
+    let root = config_root();
     let temporary = tempfile::tempdir().unwrap();
     fs::copy(
         root.join("komorebi.json"),
@@ -80,24 +84,16 @@ fn restart_preflight_accepts_hotkey_whitespace_and_checks_optional_bars() {
         log: &log,
     };
     native.prepare(false).unwrap();
-
-    let appearance = temporary.path().join("appearance.local.json");
-    fs::copy(root.join("glass.json"), &appearance).unwrap();
-    native.prepare(false).unwrap();
-    fs::write(appearance, br#"{"komorebi": {}, "bar": {"height": "bad"}}"#).unwrap();
-    let error = native.prepare(false).err().expect("invalid bar accepted");
-    assert!(error.to_string().contains("komorebi-bar"));
 }
 
 #[test]
 fn direct_restart_verifies_daemon_monitors_layouts_processes_and_application_rules() {
-    let root = config::directory(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let root = config_root();
     let log = Log::application().unwrap();
-    let bars = root.join("appearance.local.json").is_file();
     restart::run(&Native { root, log: &log }, false).unwrap();
     let screens = display::screens().unwrap();
     let state = capture(komorebic(&["state"]), Duration::from_secs(10)).unwrap();
-    model::verify_state(&state, &screens, bars).unwrap();
+    model::verify_state(&state, &screens).unwrap();
     let managed = [
         which::which("komorebi.exe")
             .unwrap()

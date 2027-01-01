@@ -31,6 +31,8 @@ enum Operation {
         #[arg(long, hide = true, requires = "origin_sid")]
         origin_session: Option<u32>,
     },
+    /// Reapply the current configuration and local appearance without restarting.
+    Reload,
     /// Move the cursor to the foreground window's bottom center.
     MoveCursor,
     #[command(hide = true)]
@@ -39,6 +41,21 @@ enum Operation {
 
 fn execute(operation: Operation) -> Result<u32> {
     match operation {
+        Operation::Reload => {
+            let log = Log::application()?;
+            let Some(_lock) = privilege::RestartLock::acquire()? else {
+                return Ok(0);
+            };
+            let home = std::env::var_os("KOMOREBI_CONFIG_HOME")
+                .context("KOMOREBI_CONFIG_HOME is missing")?;
+            let root = config::directory(&PathBuf::from(home))?;
+            restart::Native { root, log: &log }
+                .reload()
+                .inspect_err(|error| {
+                    let _ = log.event(format!("reload failed: {error:#}"));
+                })?;
+            Ok(0)
+        }
         Operation::MoveCursor => {
             display::move_cursor()?;
             Ok(0)

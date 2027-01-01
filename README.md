@@ -9,13 +9,21 @@ Monitors are detected automatically. Each uses workspace 0 with Columns on lands
 
 For the cross-monitor minimize fix, run `cargo build --locked --release -p komorebi --bin komorebi` in the [komorebi fork](https://github.com/expgolemclone/komorebi/tree/5cebebb3b1e88afe0a0bb16fd20a8fb077dcaaf8). Run `komorebic stop`, replace the installed `komorebi.exe` with the fork's `target/release/komorebi.exe`, then run the scheduled task.
 
-The scheduled task `\komorebi` is managed by [task-management](https://github.com/expgolemclone/task-management). It runs the installed helper through `task-runner.exe`, elevated, after logon. Register or update it locally with the selected deployment profile. [AutoHotkey](https://github.com/expgolemclone/input-config) owns monitor-change restart requests, not this helper.
+The scheduled task `\komorebi` is managed by [task-management](https://github.com/expgolemclone/task-management). It runs the installed helper through `task-runner.exe`, elevated, after logon. Register or update it locally with the selected deployment profile and `windows` as the configuration directory. [AutoHotkey](https://github.com/expgolemclone/input-config) owns monitor-change restart requests, not this helper.
 
-Restart validates the configuration before stopping komorebi, then verifies the daemons and layouts. Link `appearance.local.json` to [glass.json](glass.json) to enable one translucent bar per monitor and the glass window style on this PC. Remove the link and restart to restore the defaults. Logs: `%LOCALAPPDATA%/komorebi/restart.log`.
+Restart validates the generated monitor configuration, asks komorebi to restore hidden windows and stop, then verifies the new daemons and layouts. It does not reset displays or start komorebi-bar. Logs: `%LOCALAPPDATA%/komorebi/restart.log`.
 
 The `--recover-display` option additionally resets the display adapter and restarts the Night Light service. Use only for deliberate graphics recovery; displays briefly go dark.
 
-See [whkdrc](whkdrc) for all bindings. Directional focus moves the cursor to the bottom center only once the selected window is in the foreground.
+See [whkdrc](windows/whkdrc) for all bindings. Directional focus moves the cursor to the bottom center once the window is in the foreground. Alt+Shift+O reloads the merged configuration without stopping komorebi.
+
+## Windows appearance
+
+Build the current helper with `cargo build --locked --release --bins` and select it in mise before updating the task. A checkout alone does not enable the glass profile.
+
+Install the [listed mods](windows/appearance.json) in Windhawk. From the repository root as administrator, run `cargo run --locked --release --bin apply-appearance`, then `Start-ScheduledTask -TaskName komorebi`. This replaces the listed mods' settings from [windhawk](windows/windhawk), limits Windhawk to the listed Windows shell hosts, sets the desktop, and links [glass.json](windows/glass.json) locally. Restart Windhawk in tray mode if the host list changed.
+
+Edit the JSON files and reapply, not the registry. The [Dark MacDock edge fix](https://github.com/ramensoftware/windows-11-taskbar-styling-guide/tree/main/Themes/OS26%20Liquid%20Glass#dark-macdock-variant) keeps the bottom edge reachable without reserving space. Restart checks auto-hide while the local link exists. Remove `windows/glass.local.json` and restart the task to disable the window styling. Restore desktop personalization and Windhawk separately from your pre-apply backup.
 
 ## Tests
 

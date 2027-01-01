@@ -1,0 +1,7 @@
+{
+  "theme": "NoCommandBar",
+  "backgroundTranslucentEffect": "acrylic",
+  "backgroundTranslucentEffectRegion": "explorerFrame",
+  "explorerFrameContainerHeight": 0,
+  "xamlDiagnosticsHandling": "alert"
+}

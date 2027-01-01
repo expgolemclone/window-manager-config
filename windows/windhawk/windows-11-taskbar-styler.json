@@ -1,0 +1,13 @@
+{
+  "theme": "OS26_Liquid_Glass_variant_DarkMacDock",
+  "controlStyles[0].target": "Taskbar.TaskbarFrame",
+  "controlStyles[0].styles[0]": "MinWidth={{$TrayInFrame?containerGridWidth:skip()}}",
+  "controlStyles[1].target": "Taskbar.TaskbarFrame > Grid#RootGrid",
+  "controlStyles[1].styles[0]": "Margin=0,{{$TrayInFrame?0:8}},0,{{$TrayInFrame?0:2}}",
+  "controlStyles[2].target": "Grid#RootGrid > Taskbar.TaskbarBackground",
+  "controlStyles[2].styles[0]": "Margin={{$TrayInFrame?$DockOffset:-20}},{{$TrayInFrame?8:0}},{{$TrayInFrame?max(containerGridWidth-$DockOffset-DockRepeaterWidth+TrayInFrameWidth-20,0):-20}},{{$TrayInFrame?2:0}}",
+  "controlStyles[3].target": "Taskbar.TaskbarFrame > Grid#RootGrid > Microsoft.UI.Xaml.Controls.ItemsRepeater#TaskbarFrameRepeater",
+  "controlStyles[3].styles[0]": "Margin={{$TrayInFrame?0:skip()}}",
+  "clickThroughTaskbar": 0,
+  "xamlDiagnosticsHandling": "alert"
+}

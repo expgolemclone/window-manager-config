@@ -67,34 +67,10 @@ pub struct Prepared {
     komorebic: PathBuf,
     path: OsString,
     screens: Vec<Screen>,
-    startup: StagedConfig,
-    bars: Vec<StagedConfig>,
+    startup: tempfile::TempPath,
     programs: [PathBuf; 3],
     adapter: Option<Adapter>,
     pnputil: Option<PathBuf>,
-}
-
-struct StagedConfig {
-    temp: tempfile::TempPath,
-    path: PathBuf,
-}
-
-impl StagedConfig {
-    fn write(path: PathBuf, config: &serde_json::Value) -> Result<Self> {
-        let mut file = tempfile::Builder::new()
-            .suffix(".json")
-            .tempfile_in(path.parent().context("missing configuration directory")?)?;
-        serde_json::to_writer(&mut file, config)?;
-        Ok(Self {
-            temp: file.into_temp_path(),
-            path,
-        })
-    }
-
-    fn publish(&self) -> Result<()> {
-        std::fs::rename(&self.temp, &self.path)
-            .with_context(|| format!("publishing {}", self.path.display()))
-    }
 }
 
 fn installed(name: &str) -> Result<PathBuf> {
@@ -104,15 +80,34 @@ fn installed(name: &str) -> Result<PathBuf> {
         .with_context(|| format!("resolving {name}"))
 }
 
-fn processes_ready(count: usize, expected: usize) -> Result<bool> {
+fn single_process(count: usize) -> Result<bool> {
     ensure!(
-        count <= expected,
-        "too many managed processes during readiness: {count}, expected {expected}"
+        count <= 1,
+        "multiple managed processes during readiness: {count}"
     );
-    Ok(count == expected)
+    Ok(count == 1)
+}
+
+impl Prepared {
+    fn publish(&self) -> Result<PathBuf> {
+        let path = self
+            .startup
+            .with_file_name("window-manager-config.generated.json");
+        std::fs::rename(&self.startup, &path).context("publishing startup configuration")?;
+        Ok(path)
+    }
 }
 
 impl Native<'_> {
+    pub fn reload(&self) -> Result<()> {
+        let prepared = self.prepare(false)?;
+        let mut command =
+            self.invocation(&prepared, &prepared.komorebic, &["replace-configuration"]);
+        command.arg(prepared.publish()?);
+        process::capture(command, COMMAND_TIMEOUT)?;
+        Ok(())
+    }
+
     fn invocation(&self, prepared: &Prepared, program: &Path, arguments: &[&str]) -> Command {
         let mut command = Command::new(program);
         command
@@ -146,7 +141,6 @@ impl Backend for Native<'_> {
         self.log.event("preflight")?;
         let executable = env::current_exe().context("resolving the running native helper")?;
         let mut configuration = config::read(&self.root)?;
-        let appearance = config::apply_appearance(&self.root, &mut configuration)?;
         let version = config::schema_version(&configuration)?.to_owned();
         let komorebic = installed("komorebic.exe")?;
         let komorebi = installed("komorebi.exe")?;
@@ -192,33 +186,16 @@ impl Backend for Native<'_> {
             .parent()
             .context("komorebi directory is missing")?
             .join("komorebi-bar.exe");
-        let data = config::data_directory()?;
         model::configure_monitors(&mut configuration, &screens)?;
-        let mut bars = Vec::new();
-        if let Some(mut template) = appearance {
-            // The upstream --bar launcher embeds paths in single-quoted PowerShell strings.
-            ensure!(
-                !data.to_string_lossy().contains('\''),
-                "unsupported quote in bar path"
-            );
-            for index in 0..screens.len() {
-                template["monitor"] = index.into();
-                let path = data.join(format!("window-manager-bar-{index}.json"));
-                bars.push(StagedConfig::write(path, &template)?);
-            }
-            configuration["bar_configurations"] =
-                serde_json::to_value(bars.iter().map(|bar| &bar.path).collect::<Vec<_>>())?;
-        }
-        let startup = StagedConfig::write(
-            data.join("window-manager-config.generated.json"),
-            &configuration,
-        )?;
+        let mut staged = tempfile::Builder::new()
+            .suffix(".json")
+            .tempfile_in(config::data_directory()?)?;
+        serde_json::to_writer(&mut staged, &configuration)?;
         let prepared = Prepared {
             komorebic,
             path,
             screens,
-            startup,
-            bars,
+            startup: staged.into_temp_path(),
             programs: [komorebi, whkd, bar],
             adapter,
             pnputil,
@@ -239,23 +216,19 @@ impl Backend for Native<'_> {
             &prepared.komorebic,
             &["check", "--komorebi-config"],
         );
-        check.arg(&prepared.startup.temp);
+        check.arg(&prepared.startup);
         process::capture(check, COMMAND_TIMEOUT)
             .context("installed komorebic rejected the configuration before shutdown")?;
-        for bar in &prepared.bars {
-            // --aliases parses the full bar configuration and exits before opening a window.
-            let mut check =
-                self.invocation(&prepared, &prepared.programs[2], &["--aliases", "--config"]);
-            check.arg(&bar.temp);
-            process::capture(check, COMMAND_TIMEOUT)
-                .context("installed komorebi-bar rejected the configuration before shutdown")?;
-        }
         // Detect conflicting same-session installations before any stop or setting mutation.
         processes::find(&prepared.programs, false)?;
         Ok(prepared)
     }
 
     fn stop(&self, prepared: &Prepared) -> Result<()> {
+        // Explorer may not have persisted its last appbar state across sessions.
+        if self.root.join(config::LOCAL_GLASS).try_exists()? {
+            display::set_taskbar_auto_hide(config::Appearance::read(&self.root)?.auto_hide)?;
+        }
         self.log.event("stopping managed processes")?;
         let timeout = 1000u32;
         unsafe {
@@ -325,11 +298,8 @@ impl Backend for Native<'_> {
     fn start(&self, prepared: &Prepared) -> Result<Job> {
         // The upstream launcher supplies the hidden interactive startup required by
         // komorebi's AllowSetForegroundWindow check. CREATE_NO_WINDOW is not equivalent.
-        // Do not update watched files until the previous processes are gone.
-        for bar in &prepared.bars {
-            bar.publish()?;
-        }
-        prepared.startup.publish()?;
+        // Publish the preflighted file only after the old daemon has stopped watching it.
+        let startup = prepared.publish()?;
         self.log
             .event("starting komorebi with upstream background launcher")?;
         let mut command = self.invocation(
@@ -337,10 +307,7 @@ impl Backend for Native<'_> {
             &prepared.komorebic,
             &["start", "--clean-state", "--whkd", "--config"],
         );
-        command.arg(&prepared.startup.path);
-        if !prepared.bars.is_empty() {
-            command.arg("--bar");
-        }
+        command.arg(startup);
         let mut attempt = process::start(command, &self.log.output()?)?;
         attempt.wait_success(LAUNCH_TIMEOUT)?;
         self.log.event(format!(
@@ -358,17 +325,15 @@ impl Backend for Native<'_> {
             let running = processes::find(&prepared.programs, false)?;
             let [komorebi, whkd, bar] = &prepared.programs;
             let count = |path: &Path| running.iter().filter(|p| p.executable == path).count();
-            for (path, expected) in [(komorebi, 1), (whkd, 1), (bar, prepared.bars.len())] {
-                let actual = count(path);
-                if !processes_ready(actual, expected)? {
-                    failure = format!("{}: {actual} of {expected} running", path.display());
+            ensure!(count(bar) == 0, "unexpected komorebi-bar process");
+            for path in [komorebi, whkd] {
+                if !single_process(count(path))? {
+                    failure = format!("{} has not started yet", path.display());
                     return Ok(None);
                 }
             }
             let state = self.command(prepared, &["state"], remaining.min(Duration::from_secs(2)));
-            match state.and_then(|json| {
-                model::verify_state(&json, &prepared.screens, !prepared.bars.is_empty())
-            }) {
+            match state.and_then(|json| model::verify_state(&json, &prepared.screens)) {
                 Ok(()) => Ok(Some(())),
                 Err(error) => {
                     failure = format!("{error:#}");
@@ -437,11 +402,9 @@ mod tests {
 
     #[test]
     fn readiness_waits_for_delayed_start_but_rejects_duplicate_processes() {
-        assert!(processes_ready(0, 0).unwrap());
-        assert!(processes_ready(1, 0).is_err());
-        assert!(!processes_ready(2, 3).unwrap());
-        assert!(processes_ready(3, 3).unwrap());
-        assert!(processes_ready(2, 1).is_err());
+        assert!(!single_process(0).unwrap());
+        assert!(single_process(1).unwrap());
+        assert!(single_process(2).is_err());
     }
 
     #[test]

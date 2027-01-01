@@ -1,0 +1,21 @@
+{
+  "default_workspace_padding": 6,
+  "default_container_padding": 6,
+  "border_width": 1,
+  "border_style": "Rounded",
+  "border_colours": {
+    "single": "#E4E7F4",
+    "stack": "#E4E7F4",
+    "monocle": "#E4E7F4",
+    "floating": "#E4E7F4",
+    "unfocused": "#343448"
+  },
+  "animation": {
+    "enabled": {
+      "movement": true
+    },
+    "style": "EaseOutCubic",
+    "duration": 200,
+    "fps": 60
+  }
+}

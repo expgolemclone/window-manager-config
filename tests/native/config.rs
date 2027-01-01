@@ -9,25 +9,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 fn configuration() -> Value {
-    read(&root()).unwrap()
-}
-
-#[test]
-fn configuration_retains_automatic_monitors_and_visual_settings() {
-    let config = configuration();
-    for absent in ["monitors", "display_index_preferences"] {
-        assert!(config.get(absent).is_none());
-    }
-    assert_eq!(config["default_workspace_padding"], 0);
-    assert_eq!(config["default_container_padding"], 0);
-    assert_eq!(config["border"], true);
-    assert_eq!(config["border_width"], 8);
-    assert_eq!(config["border_implementation"], "Windows");
-    assert_eq!(config["mouse_follows_focus"], false);
-    for name in ["single", "stack", "monocle", "floating"] {
-        assert_eq!(config["border_colours"][name], "#00FFFF");
-    }
-    schema_version(&config).unwrap();
+    read(&root().join("windows")).unwrap()
 }
 
 #[test]
@@ -69,6 +51,28 @@ fn configuration_preserves_console_office_outlook_and_libreoffice_rules() {
             .unwrap()
             .contains(&rule("Exe", "soffice.bin", "Equals"))
     );
+}
+
+#[test]
+fn only_the_local_profile_overrides_window_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = |name: &str| dir.path().join(name);
+    fs::write(
+        file("komorebi.json"),
+        r#"{"border_width":4,"mouse_follows_focus":false}"#,
+    )
+    .unwrap();
+    fs::write(file("glass.json"), r#"{"border_width":2}"#).unwrap();
+    let plain = read(dir.path()).unwrap();
+    fs::rename(file("glass.json"), file("glass.local.json")).unwrap();
+    let selected = read(dir.path()).unwrap();
+    assert_ne!(plain["border_width"], selected["border_width"]);
+    assert_eq!(
+        selected["mouse_follows_focus"],
+        plain["mouse_follows_focus"]
+    );
+    fs::write(file("glass.local.json"), "[]").unwrap();
+    assert!(read(dir.path()).is_err());
 }
 
 #[test]
@@ -132,12 +136,15 @@ fn maintained_native_sources_and_configuration_are_utf8_lf() {
         "README.md",
         ".gitignore",
         ".gitattributes",
-        "komorebi.json",
-        "glass.json",
-        "whkdrc",
+        "windows/komorebi.json",
+        "windows/whkdrc",
+        "windows/appearance.json",
+        "windows/glass.json",
+        "windows/apply.rs",
     ] {
         check_text(&root().join(name));
     }
+    check_directory(&root().join("windows/windhawk"));
     check_directory(&root().join("src"));
     check_directory(&root().join("tests/native"));
 }

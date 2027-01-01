@@ -1,0 +1,24 @@
+{
+  "auto_hide": true,
+  "dark_mode": true,
+  "transparency": true,
+  "center_taskbar": true,
+  "desktop_icons": false,
+  "cursor_scheme": "Windows Black (extra large)",
+  "wallpaper": "wallpaper/blue-glass.jpg",
+  "windhawk_hosts": [
+    "explorer.exe",
+    "SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+    "SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+    "SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+    "System32\\ShellHost.exe"
+  ],
+  "windhawk_mods": {
+    "windows-11-taskbar-styler": "1.11.2",
+    "taskbar-dock-animation": "1.9.3",
+    "windows-11-start-menu-styler": "1.8",
+    "windows-11-notification-center-styler": "1.8",
+    "windows-11-file-explorer-styler": "1.7.2",
+    "explorer-translucent-menus": "1.4.1"
+  }
+}

@@ -15,10 +15,13 @@ use windows::{
                 DPI_AWARENESS_CONTEXT, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
                 SetThreadDpiAwarenessContext,
             },
-            WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, IsIconic, SetCursorPos},
+            Shell::{ABM_GETSTATE, ABM_SETSTATE, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage},
+            WindowsAndMessaging::{
+                FindWindowW, GetForegroundWindow, GetWindowRect, IsIconic, SetCursorPos,
+            },
         },
     },
-    core::{BOOL, Error, HRESULT, PCWSTR},
+    core::{BOOL, Error, HRESULT, PCWSTR, w},
 };
 
 struct Dpi(DPI_AWARENESS_CONTEXT);
@@ -42,6 +45,27 @@ impl Drop for Dpi {
             SetThreadDpiAwarenessContext(self.0);
         }
     }
+}
+
+pub fn set_taskbar_auto_hide(auto_hide: bool) -> Result<()> {
+    let mut data = APPBARDATA {
+        cbSize: size_of::<APPBARDATA>() as u32,
+        hWnd: unsafe { FindWindowW(w!("Shell_TrayWnd"), PCWSTR::null()) }
+            .context("locating the Windows taskbar")?,
+        ..Default::default()
+    };
+    let state = unsafe { SHAppBarMessage(ABM_GETSTATE, &mut data) };
+    let mask = ABS_AUTOHIDE as usize;
+    if (state & mask != 0) != auto_hide {
+        data.lParam = LPARAM((state ^ mask) as isize);
+        unsafe { SHAppBarMessage(ABM_SETSTATE, &mut data) };
+        let actual = unsafe { SHAppBarMessage(ABM_GETSTATE, &mut data) };
+        ensure!(
+            (actual & mask != 0) == auto_hide,
+            "Explorer rejected taskbar auto-hide"
+        );
+    }
+    Ok(())
 }
 
 pub fn screens() -> Result<Vec<Screen>> {

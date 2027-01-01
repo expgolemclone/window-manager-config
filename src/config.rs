@@ -2,9 +2,36 @@ use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::{
+    collections::BTreeMap,
     env, fs,
     path::{Path, PathBuf},
 };
+
+pub const LOCAL_GLASS: &str = "glass.local.json";
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Appearance {
+    pub auto_hide: bool,
+    pub dark_mode: bool,
+    pub transparency: bool,
+    pub center_taskbar: bool,
+    pub desktop_icons: bool,
+    pub cursor_scheme: String,
+    pub wallpaper: PathBuf,
+    pub windhawk_hosts: Vec<PathBuf>,
+    pub windhawk_mods: BTreeMap<String, String>,
+}
+
+impl Appearance {
+    pub fn read(root: &Path) -> Result<Self> {
+        let path = root.join("appearance.json");
+        serde_json::from_slice(
+            &fs::read(&path).with_context(|| format!("reading {}", path.display()))?,
+        )
+        .with_context(|| format!("invalid appearance: {}", path.display()))
+    }
+}
 
 pub fn data_directory() -> Result<PathBuf> {
     let root = PathBuf::from(env::var_os("LOCALAPPDATA").context("LOCALAPPDATA is missing")?);
@@ -40,30 +67,18 @@ pub fn directory(path: &Path) -> Result<PathBuf> {
 }
 
 pub fn read(root: &Path) -> Result<Value> {
-    let path = root.join("komorebi.json");
-    serde_json::from_slice(&fs::read(&path).with_context(|| format!("reading {}", path.display()))?)
-        .context("invalid komorebi.json")
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Appearance {
-    komorebi: Map<String, Value>,
-    bar: Map<String, Value>,
-}
-
-pub(crate) fn apply_appearance(root: &Path, config: &mut Value) -> Result<Option<Value>> {
-    let path = root.join("appearance.local.json");
-    if !path.try_exists()? {
-        return Ok(None);
+    let object = |path: &Path| -> Result<Map<String, Value>> {
+        serde_json::from_slice(
+            &fs::read(path).with_context(|| format!("reading {}", path.display()))?,
+        )
+        .with_context(|| format!("invalid configuration: {}", path.display()))
+    };
+    let mut config = object(&root.join("komorebi.json"))?;
+    let local = root.join(LOCAL_GLASS);
+    if local.try_exists()? {
+        config.extend(object(&local)?);
     }
-    let appearance: Appearance = serde_json::from_slice(&fs::read(&path)?)
-        .with_context(|| format!("reading {}", path.display()))?;
-    config
-        .as_object_mut()
-        .context("komorebi.json must be an object")?
-        .extend(appearance.komorebi);
-    Ok(Some(Value::Object(appearance.bar)))
+    Ok(Value::Object(config))
 }
 
 pub fn schema_version(config: &Value) -> Result<&str> {
