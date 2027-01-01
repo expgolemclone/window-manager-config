@@ -1,0 +1,11 @@
+{
+  "applyOnce": true,
+  "pinnedList": [
+    { "packagedAppId": "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App" },
+    { "desktopAppLink": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\File Explorer.lnk" },
+    { "packagedAppId": "Microsoft.ScreenSketch_8wekyb3d8bbwe!App" },
+    { "desktopAppLink": "%ALLUSERSPROFILE%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Task Manager.lnk" },
+    { "desktopAppId": "azeron" },
+    { "packagedAppId": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel" }
+  ]
+}

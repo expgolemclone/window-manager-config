@@ -139,6 +139,7 @@ fn maintained_native_sources_and_configuration_are_utf8_lf() {
         "windows/komorebi.json",
         "windows/whkdrc",
         "windows/appearance.json",
+        "windows/start-pins.json",
         "windows/glass.json",
         "windows/apply.rs",
     ] {

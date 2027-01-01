@@ -126,6 +126,41 @@ fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction) -> Result<()> {
     Ok(())
 }
 
+fn start_pins(root: &Path, tx: &Transaction) -> Result<()> {
+    let file = root.join("start-pins.json");
+    let layout: serde_json::Value = serde_json::from_slice(&fs::read(&file)?)?;
+    ensure!(
+        layout["applyOnce"] == true
+            && layout["pinnedList"]
+                .as_array()
+                .is_some_and(|pins| !pins.is_empty()),
+        "expected a nonempty, one-time Start layout"
+    );
+
+    let policy = CURRENT_USER
+        .options()
+        .create()
+        .read()
+        .write()
+        .transaction(tx)
+        .open(r"Software\Policies\Microsoft\Windows\Explorer")?;
+    let path = file.to_str().context("invalid Start layout path")?;
+    if policy.values()?.any(|(name, _)| {
+        name.eq_ignore_ascii_case("ConfigureStartPins")
+            || name.eq_ignore_ascii_case("ConfigureStartPinsJSON")
+    }) {
+        ensure!(
+            policy.get_string("ConfigureStartPinsJSON")? == path
+                && policy.get_u32("ConfigureStartPins")? == 1,
+            "refusing to replace an existing Start pins policy"
+        );
+        return Ok(());
+    }
+    policy.set_expand_string("ConfigureStartPinsJSON", path)?;
+    policy.set_u32("ConfigureStartPins", 1)?;
+    Ok(())
+}
+
 fn cursors(scheme: &str, tx: &Transaction) -> Result<()> {
     const ROLES: [&str; 17] = [
         "Arrow",
@@ -191,6 +226,7 @@ fn apply(root: &Path) -> Result<()> {
         unsafe { CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)? };
     let tx = Transaction::new()?;
     windhawk(root, &profile, &tx)?;
+    start_pins(root, &tx)?;
     cursors(&profile.cursor_scheme, &tx)?;
     let explorer = CURRENT_USER
         .options()
