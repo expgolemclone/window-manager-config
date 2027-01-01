@@ -12,10 +12,7 @@
   },
   "animation": {
     "enabled": {
-      "movement": true
-    },
-    "style": "EaseOutCubic",
-    "duration": 200,
-    "fps": 60
+      "movement": false
+    }
   }
 }
