@@ -1,0 +1,23 @@
+window.org-gnome-TextEditor {
+  --window-bg-color: {{colors.surface.default.hex}};
+  --window-fg-color: {{colors.on_surface.default.hex}};
+  --view-bg-color: var(--window-bg-color);
+  --view-fg-color: var(--window-fg-color);
+  --accent-color: {{colors.primary.default.hex}};
+}
+
+window.org-gnome-TextEditor .dim-label {
+  color: {{colors.on_surface_variant.default.hex}};
+  opacity: 1;
+}
+
+window.org-gnome-TextEditor textview.editor,
+window.org-gnome-TextEditor textview.editor > text {
+  background-color: var(--view-bg-color);
+  color: var(--view-fg-color);
+}
+
+window.org-gnome-TextEditor selection {
+  background-color: {{colors.hover.default.hex}};
+  color: {{colors.on_hover.default.hex}};
+}

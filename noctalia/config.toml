@@ -8,7 +8,7 @@ card_borders = false
 input_borders = false
 
 [accessibility]
-font_scale = 1.1
+font_scale = 1.085714
 
 [shell.greeter_sync]
 auto_sync = true
@@ -56,6 +56,10 @@ enabled = false
 mode = "dark"
 source = "custom"
 custom_palette = "tahoe"
+
+[theme.templates.user.gtk-text]
+input_path = "templates/gtk.css"
+output_path = "$XDG_CONFIG_HOME/gtk-4.0/noctalia-text.css"
 
 [wallpaper]
 fill_mode = "span"

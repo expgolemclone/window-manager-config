@@ -1,0 +1,10 @@
+@import url("noctalia-text.css");
+
+label {
+  line-height: 135%;
+}
+
+window.org-gnome-TextEditor textview.editor {
+  font: 400 19.5px serif;
+  line-height: 180%;
+}
