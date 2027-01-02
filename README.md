@@ -1,7 +1,7 @@
 # window-manager-config
 
 Windows uses [komorebi][komorebi] and [whkd][whkd] with native Rust restart and cursor helpers.
-Linux uses [SwayFX](sway/config), [Noctalia](noctalia/config.toml) and [kanshi](kanshi/config) for the laptop and the three portrait displays.
+Linux uses [SwayFX](sway/config), [Noctalia](noctalia/config.toml) and [kanshi](kanshi/config) for the laptop and the three portrait displays. The [NixOS overlay](https://github.com/expgolemclone/nixos-config/blob/main/system/continuous-corners.nix) supplies the matching SceneFX and Noctalia renderers. Sign in again after switching generations.
 
 Monitors are detected automatically. Each uses workspace 0 with Columns on landscape monitors and Rows otherwise. Classic console windows and Office documents are managed; Classic Outlook and Office helper windows are excluded.
 
@@ -23,6 +23,8 @@ Build the current helper with `cargo build --locked --release --bins` and select
 
 Install the [listed mods](windows/appearance.json) in Windhawk. From the repository root as administrator, run `cargo run --locked --release --bin apply-appearance`, then `Start-ScheduledTask -TaskName komorebi`. This applies [Windhawk settings](windows/windhawk) to the listed shell hosts, sets the desktop, links [glass.json](windows/glass.json) and replaces the current user's [Start pins](windows/start-pins.json) once at sign-in on Windows 11 24H2 with KB5062660 or later. Restart Windhawk in tray mode if the host list changed.
 
+[Continuous corners](RULES.md) require Windhawk 1.7.3 x64 in Program Files. The helper builds the pinned stylers and menu renderer with Windhawk's compiler, keeping the original DLLs. Use `cargo run --locked --release --bin apply-appearance -- --windhawk-only` for shell updates alone. Add `--stock-corners` to restore the original renderers. Suspended hosts pick up changes when resumed.
+
 Edit the JSON files and reapply, not the registry. The [Dark MacDock edge fix](https://github.com/ramensoftware/windows-11-taskbar-styling-guide/tree/main/Themes/OS26%20Liquid%20Glass#dark-macdock-variant) keeps the bottom edge reachable without reserving space. Restart checks auto-hide while the local link exists. Remove `windows/glass.local.json` and restart the task to disable the window styling. Restore desktop personalization and Windhawk separately from your pre-apply backup.
 
 ## Tests
@@ -34,7 +36,7 @@ cargo test --locked --release --features process-tests
 ```
 
 ```powershell
-cargo test --locked --release --features live-tests --test live --test process
+cargo test --locked --release --features live-tests --bin apply-appearance --test live --test process
 ```
 
 [komorebi]: https://github.com/LGUG2Z/komorebi

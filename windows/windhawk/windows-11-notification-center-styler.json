@@ -2,7 +2,7 @@
   "theme": "OS26 Tahoe Glass",
   "styleConstants[0]": "notificationHeight=424",
   "styleConstants[1]": "panelInset=max((hostHeight-clockHeight-$notificationHeight-12)/2,12)",
-  "controlStyles[0].target": "Grid#NotificationCenterGrid, Grid#CalendarCenterGrid, Grid#ControlCenterRegion, Border#ItemOpaquePlating",
+  "controlStyles[0].target": "Grid#NotificationCenterGrid, Grid#CalendarCenterGrid, Grid#ControlCenterRegion, Border#ItemOpaquePlating, Border#ToastBackgroundBorder2",
   "controlStyles[0].styles[0]": "BorderThickness=1",
   "controlStyles[0].styles[1]": "BorderBrush=#38FFFFFF",
   "controlStyles[1].target": "Grid#ControlCenterRegion, Grid#MediaTransportControlsRegion",
@@ -30,5 +30,9 @@
   "controlStyles[7].styles[3]": "RenderTransform:=<ScaleTransform ScaleX=\"1.75\" ScaleY=\"1.75\"/>",
   "controlStyles[8].target": "StackPanel#CalendarHeader",
   "controlStyles[8].styles[0]": "HorizontalAlignment=Center",
-  "controlStyles[8].styles[1]": "Margin=0"
+  "controlStyles[8].styles[1]": "Margin=0",
+  "controlStyles[9].target": "Grid#NotificationCenterGrid, Grid#CalendarCenterGrid, Grid#ControlCenterRegion, Grid#MediaTransportControlsRegion, Border#ToastBackgroundBorder2",
+  "controlStyles[9].styles[0]": "CornerRadius=24",
+  "controlStyles[10].target": "Border#ItemOpaquePlating",
+  "controlStyles[10].styles[0]": "CornerRadius=12"
 }

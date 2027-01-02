@@ -42,5 +42,10 @@
   "controlStyles[13].styles[0]": "Visibility={{searchState==`empty`?`Collapsed`:skip()}}",
   "controlStyles[14].target": "StartMenu.StartBlendedFlexFrame > Grid#FrameRoot, Grid#MainMenu",
   "controlStyles[14].styles[0]": "Height=$BarHeight",
+  "controlStyles[15].target": "Grid#MainMenu > Border#AcrylicBorder, Border#StartDropShadow",
+  "controlStyles[15].styles[0]": "CornerRadius=$BarHeight",
+  "controlStyles[16].target": "Cortana.UI.Views.TaskbarSearchPage > Grid#RootGrid, Grid#RootGrid > Grid#OuterBorderGrid, Grid#BorderGrid > Border#AppBorder, Grid#BorderGrid > Border#AccentAppBorder",
+  "controlStyles[16].styles[0]": "MinHeight=$BarHeight",
+  "controlStyles[16].styles[1]": "CornerRadius=24",
   "disableNewStartMenuLayout": "default"
 }

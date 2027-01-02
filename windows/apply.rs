@@ -1,4 +1,7 @@
+mod corners;
+
 use anyhow::{Context, Result, ensure};
+use clap::Parser;
 use serde::Deserialize;
 use std::{
     collections::BTreeMap,
@@ -35,7 +38,17 @@ enum Setting {
     Background { background_image: PathBuf },
 }
 
-fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction) -> Result<()> {
+#[derive(Parser)]
+struct Options {
+    /// Apply only the shell styles, without changing desktop personalization or Start pins.
+    #[arg(long)]
+    windhawk_only: bool,
+    /// Select the original installed renderers instead of the local continuous-corner builds.
+    #[arg(long)]
+    stock_corners: bool,
+}
+
+fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction, stock: bool) -> Result<()> {
     let engine = LOCAL_MACHINE.open(r"SOFTWARE\Windhawk\Engine")?;
     let mods = engine.open("Mods")?;
     let dir = root.join("windhawk");
@@ -75,10 +88,13 @@ fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction) -> Result<()> {
             key.get_string("Version")? == *version,
             "expected {id} {version}"
         );
-        ensure!(
-            !key.get_string("LibraryFileName")?.is_empty(),
-            "missing library for {id}"
-        );
+        let current_library = key.get_string("LibraryFileName")?;
+        ensure!(!current_library.is_empty(), "missing library for {id}");
+        if let Some(library) = corners::library(id, version, &current_library, stock)?
+            && library != current_library
+        {
+            key.set_string("LibraryFileName", library)?;
+        }
         let target = key
             .options()
             .create()
@@ -227,8 +243,14 @@ fn cursors(scheme: &str, tx: &Transaction) -> Result<()> {
     Ok(())
 }
 
-fn apply(root: &Path) -> Result<()> {
+fn apply(root: &Path, options: Options) -> Result<()> {
     let profile = Appearance::read(root)?;
+    let tx = Transaction::new()?;
+    windhawk(root, &profile, &tx, options.stock_corners)?;
+    if options.windhawk_only {
+        tx.commit()?;
+        return Ok(());
+    }
     let local = root.join(config::LOCAL_GLASS);
     let glass = root.join("glass.json");
     let _: serde_json::Map<String, serde_json::Value> = serde_json::from_slice(&fs::read(&glass)?)?;
@@ -244,8 +266,6 @@ fn apply(root: &Path) -> Result<()> {
     ensure!(image.is_file(), "missing wallpaper: {}", image.display());
     let desktop: IDesktopWallpaper =
         unsafe { CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)? };
-    let tx = Transaction::new()?;
-    windhawk(root, &profile, &tx)?;
     start_pins(root, &tx)?;
     if profile.desktop_icons {
         recycle_bin_icons(root, &tx)?;
@@ -291,10 +311,11 @@ fn apply(root: &Path) -> Result<()> {
 }
 
 fn main() -> Result<()> {
+    let options = Options::parse();
     ensure!(privilege::is_elevated()?, "run as administrator");
     let root = env::current_dir()?.join("windows");
     unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()? };
-    let result = apply(&root);
+    let result = apply(&root, options);
     unsafe { CoUninitialize() };
     result
 }
