@@ -33,6 +33,8 @@
   "controlStyles[8].styles[2]": "BorderThickness=0",
   "controlStyles[9].target": "Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton] > Taskbar.TaskListButtonPanel > Grid > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton] > Taskbar.TaskListButtonPanel > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon",
   "controlStyles[9].styles[0]": "Visibility=Collapsed",
+  "controlStyles[10].target": "SystemTray.DateTimeIconContent > Grid#ContainerGrid",
+  "controlStyles[10].styles[0]": "Background=Transparent",
   "clickThroughTaskbar": 0,
   "xamlDiagnosticsHandling": "alert"
 }
