@@ -5,6 +5,7 @@ include /etc/sway/config.d/nixos.conf
 swaybg_command -
 
 input type:keyboard xkb_layout jp
+input type:touchpad tap enabled
 seat * xcursor_theme Bibata-Modern-Ice 36
 default_border pixel 1
 default_floating_border pixel 1
@@ -13,9 +14,9 @@ gaps inner 12
 gaps outer 2
 focus_follows_mouse no
 mouse_warping container
-client.focused #adb2bc #adb2bc #000000 #adb2bc #adb2bc
-client.unfocused #38383d #38383d #ffffff #38383d #38383d
-client.focused_inactive #38383d #38383d #ffffff #38383d #38383d
+client.focused #a4b7ff #a4b7ff #101327 #a4b7ff #a4b7ff
+client.unfocused #30334a #30334a #ffffff #30334a #30334a
+client.focused_inactive #30334a #30334a #ffffff #30334a #30334a
 corner_radius 12
 for_window [app_id="^org\.wezfurlong\.wezterm$"] blur enable
 
@@ -28,9 +29,10 @@ layer_effects noctalia-window-switcher $glass
 default_orientation auto
 floating_modifier $mod normal
 bindsym Mod4+t exec $term
-bindsym Mod4+f exec chromium --new-window
+bindsym Mod4+f exec google-chrome --new-window
 bindsym Mod4+space exec $ipc panel-toggle launcher
 bindsym Mod4+n exec $ipc panel-toggle control-center notifications
+bindsym Mod4+Shift+n exec $ipc nightlight-force-toggle
 bindsym Mod4+Tab exec $ipc window-switcher all
 bindsym $mod+Tab exec $ipc window-switcher hold
 bindsym $mod+Shift+Tab exec $ipc window-switcher hold reverse

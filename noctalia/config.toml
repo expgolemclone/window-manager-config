@@ -2,19 +2,26 @@
 setup_wizard_enabled = false
 offline_mode = true
 clipboard_enabled = false
+corner_radius_scale = 1.4
+button_borders = false
+card_borders = false
+input_borders = false
+
+[accessibility]
+font_scale = 1.1
 
 [shell.panel]
-transparency_mode = "glass"
+transparency_mode = "soft"
 shadow = false
 control_center_placement = "floating"
 control_center_position = "center"
 
 [shell.launcher]
-width = 642
-search_position = "top"
-app_grid = true
-default_view = "all"
-pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "chromium-browser"]
+layout = "simple"
+categories = false
+compact = true
+show_app_origin_indicator = false
+pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "google-chrome"]
 
 [shell.window_switcher]
 style = "grid"
@@ -25,6 +32,15 @@ source = []
 
 [weather]
 enabled = false
+
+[location]
+custom_schedule = true
+sunset = "20:00"
+sunrise = "07:00"
+
+[nightlight]
+enabled = true
+temperature_night = 4000
 
 [lockscreen]
 enabled = false
@@ -45,19 +61,22 @@ path = "~/.config/noctalia/blue-glass.jpg"
 
 [dock]
 enabled = true
-auto_hide = true
+smart_auto_hide = true
 auto_hide_reveal_delay_ms = 0
 reserve_space = false
 layer = "overlay"
-margin_edge = 2
-icon_size = 32
+margin_edge = 12
+icon_size = 48
+item_spacing = 8
+radius = 22
 inactive_scale = 1.0
-magnification_scale = 1.3
+inactive_opacity = 1.0
+magnification_scale = 1.18
 show_dots = true
 show_instance_count = false
-background_opacity = 0.46
+background_opacity = 0.62
 border_width = 1
 shadow = false
 launcher_position = "start"
 launcher_custom_image = "~/.config/noctalia/apps.png"
-pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "chromium-browser"]
+pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "google-chrome"]
