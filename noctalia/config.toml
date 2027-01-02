@@ -40,7 +40,7 @@ sunrise = "07:00"
 
 [nightlight]
 enabled = true
-temperature_night = 4000
+temperature_night = 1000
 
 [lockscreen]
 enabled = false
