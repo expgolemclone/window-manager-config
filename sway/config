@@ -21,8 +21,9 @@ corner_radius 12
 for_window [app_id="^org\.wezfurlong\.wezterm$"] blur enable
 
 set $glass blur enable; blur_ignore_transparent enable
-layer_effects noctalia-dock $glass
+layer_effects noctalia-bar-main $glass
 layer_effects noctalia-panel $glass
+layer_effects noctalia-attached-panel $glass
 layer_effects noctalia-notification $glass
 layer_effects noctalia-window-switcher $glass
 
@@ -33,7 +34,8 @@ bindsym Mod4+f exec google-chrome --new-window
 bindsym Mod4+space exec $ipc panel-toggle launcher
 bindsym Mod4+n exec $ipc panel-toggle control-center notifications
 bindsym Mod4+Shift+n exec $ipc nightlight-force-toggle
-bindsym Mod4+Tab exec $ipc window-switcher all
+# Kanata sends F19 for Super+Tab without a held modifier.
+bindsym --no-repeat F19 exec $ipc window-switcher all
 bindsym $mod+Tab exec $ipc window-switcher hold
 bindsym $mod+Shift+Tab exec $ipc window-switcher hold reverse
 bindsym Mod4+l exec swaylock -c 000000

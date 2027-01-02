@@ -13,6 +13,9 @@ font_scale = 1.1
 [shell.panel]
 transparency_mode = "soft"
 shadow = false
+launcher_placement = "attached"
+session_placement = "floating"
+wallpaper_placement = "floating"
 control_center_placement = "floating"
 control_center_position = "center"
 
@@ -45,9 +48,6 @@ temperature_night = 1000
 [lockscreen]
 enabled = false
 
-[bar.main]
-enabled = false
-
 [theme]
 mode = "dark"
 source = "custom"
@@ -59,24 +59,28 @@ fill_mode = "span"
 [wallpaper.default]
 path = "~/.config/noctalia/blue-glass.jpg"
 
-[dock]
-enabled = true
-smart_auto_hide = true
-auto_hide_reveal_delay_ms = 0
+[bar.main]
+position = "bottom"
+auto_hide = true
+show_on_workspace_switch = false
 reserve_space = false
 layer = "overlay"
 margin_edge = 12
-icon_size = 48
-item_spacing = 8
+margin_ends = 12
+thickness = 64
+scale = 3.0
 radius = 22
-inactive_scale = 1.0
-inactive_opacity = 1.0
-magnification_scale = 1.18
-show_dots = true
-show_instance_count = false
 background_opacity = 0.62
 border_width = 1
 shadow = false
-launcher_position = "start"
-launcher_custom_image = "~/.config/noctalia/apps.png"
+start = []
+center = ["launcher", "taskbar"]
+end = []
+
+[widget.launcher]
+custom_image = "~/.config/noctalia/apps.png"
+
+[widget.taskbar]
+pinned_opacity = 1.0
+item_spacing = 0
 pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "google-chrome"]
