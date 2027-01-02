@@ -5,7 +5,7 @@
   "center_taskbar": true,
   "desktop_icons": true,
   "cursor_scheme": "Windows Inverted (extra large)",
-  "wallpaper": "wallpaper/blue-glass.jpg",
+  "wallpaper": "../theme/blue-glass.jpg",
   "windhawk_hosts": [
     "explorer.exe",
     "SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",

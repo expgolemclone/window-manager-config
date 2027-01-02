@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "dark": {
+    "primary": "#ADB2BC",
+    "on_primary": "#141519",
+    "secondary": "#BAC4ED",
+    "on_secondary": "#101327",
+    "tertiary": "#CEB7FF",
+    "on_tertiary": "#21133D",
+    "error": "#FFA9AE",
+    "on_error": "#370D1C",
+    "surface": "#1E1E1E",
+    "on_surface": "#F5F5F7",
+    "surface_container": "#2A2B30",
+    "on_surface_variant": "#E1E3E9",
+    "outline_variant": "#38383D",
+    "shadow": "#090A10",
+    "hover": "#454750",
+    "on_hover": "#F5F5F7",
+    "terminal": {}
+  }
+}

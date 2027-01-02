@@ -3,13 +3,6 @@
   "default_container_padding": 6,
   "border_width": 1,
   "border_style": "Rounded",
-  "border_colours": {
-    "single": "#ADB2BC",
-    "stack": "#ADB2BC",
-    "monocle": "#ADB2BC",
-    "floating": "#ADB2BC",
-    "unfocused": "#38383D"
-  },
   "animation": {
     "enabled": {
       "movement": false

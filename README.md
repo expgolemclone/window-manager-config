@@ -1,7 +1,7 @@
 # window-manager-config
 
 Windows uses [komorebi][komorebi] and [whkd][whkd] with native Rust restart and cursor helpers.
-Linux uses [SwayFX](sway/config), [Noctalia](noctalia/config.toml) and [kanshi](kanshi/config) for the laptop and the three portrait displays. The [NixOS overlay](https://github.com/expgolemclone/nixos-config/blob/main/system/continuous-corners.nix) supplies the matching SceneFX and Noctalia renderers. Sign in again after switching generations.
+[Linux links](linux.json) configure [SwayFX](sway/config), [Noctalia](noctalia/config.toml) and [kanshi](kanshi/config). The [NixOS overlay](https://github.com/expgolemclone/nixos-config/blob/main/system/continuous-corners.nix) supplies the search layout, switcher frames, short night light schedules and continuous corners.
 
 Monitors are detected automatically. Each uses workspace 0 with Columns on landscape monitors and Rows otherwise. Classic console windows and Office documents are managed; Classic Outlook and Office helper windows are excluded.
 
@@ -21,7 +21,7 @@ See [whkdrc](windows/whkdrc) for all bindings. Directional focus moves the curso
 
 Build the current helper with `cargo build --locked --release --bins` and select it in mise before updating the task. A checkout alone does not enable the glass profile.
 
-Install the [listed mods](windows/appearance.json) in Windhawk. From the repository root as administrator, run `cargo run --locked --release --bin apply-appearance`, then `Start-ScheduledTask -TaskName komorebi`. This applies [Windhawk settings](windows/windhawk) to the listed shell hosts, sets the desktop, links [glass.json](windows/glass.json) and replaces the current user's [Start pins](windows/start-pins.json) once at sign-in on Windows 11 24H2 with KB5062660 or later. Restart Windhawk in tray mode if the host list changed.
+Install the [listed mods](windows/appearance.json) in Windhawk. From the repository root as administrator, run `cargo run --locked --release --bin apply-appearance`, then `Start-ScheduledTask -TaskName komorebi`. This applies [Windhawk settings](windows/windhawk) to the listed shell hosts, sets the desktop, links the [glass profile](windows/glass.json) generated with the [shared palette](theme/tahoe.json) and replaces the current user's [Start pins](windows/start-pins.json) once at sign-in on Windows 11 24H2 with KB5062660 or later. Restart Windhawk in tray mode if the host list changed.
 
 [Continuous corners](RULES.md) require Windhawk 1.7.3 x64 in Program Files. The helper builds the pinned stylers and menu renderer with Windhawk's compiler, keeping the original DLLs. Use `cargo run --locked --release --bin apply-appearance -- --windhawk-only` for shell updates alone. Add `--stock-corners` to restore the original renderers. Suspended hosts pick up changes when resumed.
 

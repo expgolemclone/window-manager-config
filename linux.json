@@ -1,0 +1,10 @@
+[
+  ["sway/config"],
+  ["sway/primary.jq"],
+  ["sway/colors.jq"],
+  ["kanshi/config"],
+  ["noctalia/config.toml"],
+  ["theme/tahoe.json", "noctalia/palettes/tahoe.json"],
+  ["theme/blue-glass.jpg", "noctalia/blue-glass.jpg"],
+  ["theme/apps.png", "noctalia/apps.png"]
+]

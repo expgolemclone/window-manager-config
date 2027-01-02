@@ -10,21 +10,25 @@ input_borders = false
 [accessibility]
 font_scale = 1.1
 
+[shell.greeter_sync]
+auto_sync = true
+
 [shell.panel]
-transparency_mode = "soft"
+transparency_mode = "glass"
+border_color = "#FFFFFF66"
 shadow = false
-launcher_placement = "attached"
+launcher_placement = "floating"
+launcher_position = "center"
 session_placement = "floating"
 wallpaper_placement = "floating"
 control_center_placement = "floating"
 control_center_position = "center"
 
 [shell.launcher]
-layout = "simple"
-categories = false
+layout = "search"
+width = 642
 compact = true
 show_app_origin_indicator = false
-pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "google-chrome"]
 
 [shell.window_switcher]
 style = "grid"
@@ -38,12 +42,12 @@ enabled = false
 
 [location]
 custom_schedule = true
-sunset = "20:00"
-sunrise = "07:00"
+sunset = "02:45"
+sunrise = "02:30"
 
 [nightlight]
 enabled = true
-temperature_night = 1000
+temperature_night = 1200
 
 [lockscreen]
 enabled = false

@@ -3,6 +3,7 @@ mod corners;
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use serde::Deserialize;
+use serde_json::json;
 use std::{
     collections::BTreeMap,
     env, fs,
@@ -38,6 +39,50 @@ enum Setting {
     Background { background_image: PathBuf },
 }
 
+#[derive(Deserialize)]
+struct Theme {
+    dark: Palette,
+}
+
+#[derive(Deserialize)]
+struct Palette {
+    primary: String,
+    outline_variant: String,
+}
+
+impl Palette {
+    fn read(root: &Path) -> Result<Self> {
+        let path = root.join("../theme/tahoe.json");
+        let palette = serde_json::from_slice::<Theme>(&fs::read(path)?)?.dark;
+        for color in [&palette.primary, &palette.outline_variant] {
+            ensure!(
+                color.starts_with('#')
+                    && color.len() == 7
+                    && color[1..].bytes().all(|b| b.is_ascii_hexdigit()),
+                "expected a six-digit frame colour"
+            );
+        }
+        Ok(palette)
+    }
+
+    fn glass(&self, root: &Path) -> Result<serde_json::Value> {
+        let mut glass: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_slice(&fs::read(root.join("glass.json"))?)?;
+        glass.insert(
+            "border_colours".into(),
+            json!({
+                "single": self.primary,
+                "stack": self.primary,
+                "monocle": self.primary,
+                "floating": self.primary,
+                "unfocused": self.outline_variant,
+                "unfocused_locked": self.outline_variant,
+            }),
+        );
+        Ok(glass.into())
+    }
+}
+
 #[derive(Parser)]
 struct Options {
     /// Apply only the shell styles, without changing desktop personalization or Start pins.
@@ -48,7 +93,13 @@ struct Options {
     stock_corners: bool,
 }
 
-fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction, stock: bool) -> Result<()> {
+fn windhawk(
+    root: &Path,
+    profile: &Appearance,
+    palette: &Palette,
+    tx: &Transaction,
+    stock: bool,
+) -> Result<()> {
     let engine = LOCAL_MACHINE.open(r"SOFTWARE\Windhawk\Engine")?;
     let mods = engine.open("Mods")?;
     let dir = root.join("windhawk");
@@ -105,10 +156,15 @@ fn windhawk(root: &Path, profile: &Appearance, tx: &Transaction, stock: bool) ->
         let mut desired = BTreeMap::new();
         for (name, setting) in settings {
             let value = match setting {
-                Setting::Text(s) => Value::from(s.as_str()),
+                Setting::Text(s) => {
+                    let style = s
+                        .replace("$windowFocused", &palette.primary)
+                        .replace("$windowUnfocused", &palette.outline_variant);
+                    Value::from(style.as_str())
+                }
                 Setting::Number(n) => Value::from(n),
                 Setting::Background { background_image } => {
-                    let image = root.join(background_image);
+                    let image = std::path::absolute(root.join(background_image))?;
                     ensure!(image.is_file(), "missing background: {}", image.display());
                     let path = image
                         .to_str()
@@ -243,26 +299,39 @@ fn cursors(scheme: &str, tx: &Transaction) -> Result<()> {
     Ok(())
 }
 
+fn stage_glass_link(root: &Path, generated: &Path) -> Result<Option<tempfile::TempDir>> {
+    let local = root.join(config::LOCAL_GLASS);
+    let managed = if local.is_symlink() {
+        let target = fs::read_link(&local)?;
+        if target == generated {
+            return Ok(None);
+        }
+        target == Path::new("glass.json")
+    } else {
+        !local.try_exists()?
+    };
+    ensure!(managed, "refusing to replace {}", local.display());
+    let stage = tempfile::tempdir_in(root)?;
+    std::os::windows::fs::symlink_file(generated, stage.path().join(config::LOCAL_GLASS))?;
+    Ok(Some(stage))
+}
+
 fn apply(root: &Path, options: Options) -> Result<()> {
     let profile = Appearance::read(root)?;
+    let palette = Palette::read(root)?;
     let tx = Transaction::new()?;
-    windhawk(root, &profile, &tx, options.stock_corners)?;
+    windhawk(root, &profile, &palette, &tx, options.stock_corners)?;
     if options.windhawk_only {
         tx.commit()?;
         return Ok(());
     }
-    let local = root.join(config::LOCAL_GLASS);
-    let glass = root.join("glass.json");
-    let _: serde_json::Map<String, serde_json::Value> = serde_json::from_slice(&fs::read(&glass)?)?;
-    let linked = local.try_exists()?;
-    if linked {
-        ensure!(
-            local.canonicalize()? == glass.canonicalize()?,
-            "refusing to replace {}",
-            local.display()
-        );
-    }
-    let image = root.join(&profile.wallpaper);
+    let data = config::data_directory()?;
+    let glass = data.join("glass.generated.json");
+    let link = stage_glass_link(root, &glass)?;
+    fs::create_dir_all(&data)?;
+    let pending = tempfile::NamedTempFile::new_in(&data)?;
+    serde_json::to_writer_pretty(pending.as_file(), &palette.glass(root)?)?;
+    let image = std::path::absolute(root.join(&profile.wallpaper))?;
     ensure!(image.is_file(), "missing wallpaper: {}", image.display());
     let desktop: IDesktopWallpaper =
         unsafe { CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)? };
@@ -304,9 +373,29 @@ fn apply(root: &Path, options: Options) -> Result<()> {
         desktop.SetWallpaper(PCWSTR::null(), &HSTRING::from(image.as_os_str()))?;
     }
     display::set_taskbar_auto_hide(profile.auto_hide)?;
-    if !linked {
-        std::os::windows::fs::symlink_file("glass.json", local)?;
+    pending.persist(&glass)?;
+    if let Some(link) = link {
+        fs::rename(
+            link.path().join(config::LOCAL_GLASS),
+            root.join(config::LOCAL_GLASS),
+        )?;
     }
+    Ok(())
+}
+
+#[cfg(all(test, feature = "live-tests"))]
+#[test]
+fn glass_link_preserves_local_overrides_even_if_the_target_is_missing() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    let local = root.join(config::LOCAL_GLASS);
+    let generated = root.join("generated.json");
+    fs::write(&local, "{}")?;
+    assert!(stage_glass_link(root, &generated).is_err());
+    fs::remove_file(&local)?;
+    std::os::windows::fs::symlink_file("custom.json", &local)?;
+    assert!(stage_glass_link(root, &generated).is_err());
+    assert_eq!(fs::read_link(local)?, Path::new("custom.json"));
     Ok(())
 }
 

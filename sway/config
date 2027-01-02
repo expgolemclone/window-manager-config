@@ -14,9 +14,7 @@ gaps inner 12
 gaps outer 2
 focus_follows_mouse no
 mouse_warping container
-client.focused #a4b7ff #a4b7ff #101327 #a4b7ff #a4b7ff
-client.unfocused #30334a #30334a #ffffff #30334a #30334a
-client.focused_inactive #30334a #30334a #ffffff #30334a #30334a
+exec_always swaymsg "$(jq -r -f "$HOME/.config/sway/colors.jq" "$HOME/.config/noctalia/palettes/tahoe.json")"
 corner_radius 12
 for_window [app_id="^org\.wezfurlong\.wezterm$"] blur enable
 
@@ -33,7 +31,7 @@ bindsym Mod4+t exec $term
 bindsym Mod4+f exec google-chrome --new-window
 bindsym Mod4+space exec $ipc panel-toggle launcher
 bindsym Mod4+n exec $ipc panel-toggle control-center notifications
-bindsym Mod4+Shift+n exec $ipc nightlight-force-toggle
+bindsym Mod4+Shift+n exec $ipc nightlight-toggle
 # Kanata sends F19 for Super+Tab without a held modifier.
 bindsym --no-repeat F19 exec $ipc window-switcher all
 bindsym $mod+Tab exec $ipc window-switcher hold
