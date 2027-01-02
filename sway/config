@@ -1,6 +1,21 @@
 set $mod Mod1
-set $term wezterm start --always-new-process
+set $term wezterm start --always-new-process --cwd "$DEV_ROOT"
+set $menu fuzzel
 output * bg #000000 solid_color
+output eDP-1 bg ~/.local/share/backgrounds/sway-laptop.jpg fit #000000
+
+bar {
+    output eDP-1
+    position top
+    height 36
+    font pango:Noto Sans CJK JP 12
+    workspace_buttons no
+    tray_output none
+    bindsym --release button1 exec $menu
+    bindsym --release button3 exec $term
+    status_command while date +左クリック:アプリ一覧%t%t右クリック:端末%t%t%m/%d%t%H:%M%t; do sleep 5; done
+}
+
 input type:keyboard xkb_layout jp
 default_border pixel 2
 default_floating_border pixel 2
@@ -13,9 +28,9 @@ client.unfocused #565e65 #565e65 #ffffff #565e65 #565e65
 client.focused_inactive #565e65 #565e65 #ffffff #565e65 #565e65
 default_orientation auto
 floating_modifier $mod normal
-bindsym Mod4+t exec $term --cwd "$DEV_ROOT"
+bindsym Mod4+t exec $term
 bindsym Mod4+f exec chromium --new-window
-bindsym Mod4+space exec fuzzel
+bindsym Mod4+space exec $menu
 bindsym Mod4+l exec swaylock -c 000000
 bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
 bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
