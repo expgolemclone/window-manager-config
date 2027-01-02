@@ -1,4 +1,6 @@
 {
+  "notificationCenter.horizontalAlignment": "center",
+  "actionCenter.horizontalAlignment": "windowsDefault",
   "searchMenu.horizontalAlignment": "center",
   "searchMenu.verticalAlignment": "center"
 }

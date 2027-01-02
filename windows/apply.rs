@@ -17,8 +17,8 @@ use windows::{
         },
         UI::{
             Shell::{
-                DWPOS_SPAN, DesktopWallpaper, IDesktopWallpaper, SHELLSTATEA, SHGetSetSettings,
-                SSF_HIDEICONS,
+                DWPOS_SPAN, DesktopWallpaper, IDesktopWallpaper, SHCNE_ASSOCCHANGED, SHCNF_IDLIST,
+                SHChangeNotify, SHELLSTATEA, SHGetSetSettings, SSF_HIDEICONS,
             },
             WindowsAndMessaging::{SPI_SETCURSORS, SPIF_SENDCHANGE, SystemParametersInfoW},
         },
@@ -161,6 +161,26 @@ fn start_pins(root: &Path, tx: &Transaction) -> Result<()> {
     Ok(())
 }
 
+fn recycle_bin_icons(root: &Path, tx: &Transaction) -> Result<()> {
+    let icons = CURRENT_USER
+        .options()
+        .create()
+        .write()
+        .transaction(tx)
+        .open(r"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon")?;
+    for state in ["empty", "full"] {
+        let path = root.join("icons").join(format!("recycle-bin-{state}.ico"));
+        ensure!(path.is_file(), "missing icon: {}", path.display());
+        // Explorer needs the index even for standalone icons to refresh on state changes.
+        let location = format!("{},0", path.to_str().context("invalid icon path")?);
+        icons.set_expand_string(state, &location)?;
+        if state == "empty" {
+            icons.set_expand_string("", &location)?;
+        }
+    }
+    Ok(())
+}
+
 fn cursors(scheme: &str, tx: &Transaction) -> Result<()> {
     const ROLES: [&str; 17] = [
         "Arrow",
@@ -227,6 +247,9 @@ fn apply(root: &Path) -> Result<()> {
     let tx = Transaction::new()?;
     windhawk(root, &profile, &tx)?;
     start_pins(root, &tx)?;
+    if profile.desktop_icons {
+        recycle_bin_icons(root, &tx)?;
+    }
     cursors(&profile.cursor_scheme, &tx)?;
     let explorer = CURRENT_USER
         .options()
@@ -234,6 +257,7 @@ fn apply(root: &Path) -> Result<()> {
         .transaction(&tx)
         .open(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced")?;
     explorer.set_u32("TaskbarAl", profile.center_taskbar.into())?;
+    explorer.set_u32("ShowClockInNotificationCenter", 1)?;
     let colors = CURRENT_USER
         .options()
         .write()
@@ -253,6 +277,9 @@ fn apply(root: &Path) -> Result<()> {
     unsafe {
         SystemParametersInfoW(SPI_SETCURSORS, 0, None, SPIF_SENDCHANGE)?;
         SHGetSetSettings(Some(&mut icons), SSF_HIDEICONS, true);
+        if profile.desktop_icons {
+            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None);
+        }
         desktop.SetPosition(DWPOS_SPAN)?;
         desktop.SetWallpaper(PCWSTR::null(), &HSTRING::from(image.as_os_str()))?;
     }
