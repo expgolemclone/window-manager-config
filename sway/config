@@ -1,36 +1,39 @@
 set $mod Mod1
 set $term wezterm start --always-new-process --cwd "$DEV_ROOT"
-set $menu fuzzel
-output * bg #000000 solid_color
-output eDP-1 bg ~/.local/share/backgrounds/sway-laptop.jpg fit #000000
-
-bar {
-    output eDP-1
-    position top
-    height 36
-    font pango:Noto Sans CJK JP 12
-    workspace_buttons no
-    tray_output none
-    bindsym --release button1 exec $menu
-    bindsym --release button3 exec $term
-    status_command while date +左クリック:アプリ一覧%t%t右クリック:端末%t%t%m/%d%t%H:%M%t; do sleep 5; done
-}
+set $ipc noctalia msg
+include /etc/sway/config.d/nixos.conf
+swaybg_command -
 
 input type:keyboard xkb_layout jp
-default_border pixel 2
-default_floating_border pixel 2
-gaps inner 0
-gaps outer 0
+seat * xcursor_theme Bibata-Modern-Ice 36
+default_border pixel 1
+default_floating_border pixel 1
+# Two 6px container insets meet between windows. The screen edge is 8 + 6.
+gaps inner 12
+gaps outer 2
 focus_follows_mouse no
 mouse_warping container
-client.focused #00ffff #00ffff #000000 #00ffff #00ffff
-client.unfocused #565e65 #565e65 #ffffff #565e65 #565e65
-client.focused_inactive #565e65 #565e65 #ffffff #565e65 #565e65
+client.focused #adb2bc #adb2bc #000000 #adb2bc #adb2bc
+client.unfocused #38383d #38383d #ffffff #38383d #38383d
+client.focused_inactive #38383d #38383d #ffffff #38383d #38383d
+corner_radius 12
+for_window [app_id="^org\.wezfurlong\.wezterm$"] blur enable
+
+set $glass blur enable; blur_ignore_transparent enable
+layer_effects noctalia-dock $glass
+layer_effects noctalia-panel $glass
+layer_effects noctalia-notification $glass
+layer_effects noctalia-window-switcher $glass
+
 default_orientation auto
 floating_modifier $mod normal
 bindsym Mod4+t exec $term
 bindsym Mod4+f exec chromium --new-window
-bindsym Mod4+space exec $menu
+bindsym Mod4+space exec $ipc panel-toggle launcher
+bindsym Mod4+n exec $ipc panel-toggle control-center notifications
+bindsym Mod4+Tab exec $ipc window-switcher all
+bindsym $mod+Tab exec $ipc window-switcher hold
+bindsym $mod+Shift+Tab exec $ipc window-switcher hold reverse
 bindsym Mod4+l exec swaylock -c 000000
 bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
 bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
@@ -76,6 +79,6 @@ mode passthrough {
 }
 bindsym $mod+Shift+o reload
 bindsym $mod+Shift+Escape exit
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 exec kanshi
 exec fcitx5 -d
+exec noctalia

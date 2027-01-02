@@ -1,7 +1,7 @@
 # window-manager-config
 
 Windows uses [komorebi][komorebi] and [whkd][whkd] with native Rust restart and cursor helpers.
-Linux uses [Sway](sway/config) with [kanshi](kanshi/config) for the laptop and the three portrait displays.
+Linux uses [SwayFX](sway/config), [Noctalia](noctalia/config.toml) and [kanshi](kanshi/config) for the laptop and the three portrait displays.
 
 Monitors are detected automatically. Each uses workspace 0 with Columns on landscape monitors and Rows otherwise. Classic console windows and Office documents are managed; Classic Outlook and Office helper windows are excluded.
 

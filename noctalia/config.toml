@@ -1,0 +1,63 @@
+[shell]
+setup_wizard_enabled = false
+offline_mode = true
+clipboard_enabled = false
+
+[shell.panel]
+transparency_mode = "glass"
+shadow = false
+control_center_placement = "floating"
+control_center_position = "center"
+
+[shell.launcher]
+width = 642
+search_position = "top"
+app_grid = true
+default_view = "all"
+pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "chromium-browser"]
+
+[shell.window_switcher]
+style = "grid"
+mru = true
+
+[plugins]
+source = []
+
+[weather]
+enabled = false
+
+[lockscreen]
+enabled = false
+
+[bar.main]
+enabled = false
+
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "tahoe"
+
+[wallpaper]
+fill_mode = "span"
+
+[wallpaper.default]
+path = "~/.config/noctalia/blue-glass.jpg"
+
+[dock]
+enabled = true
+auto_hide = true
+auto_hide_reveal_delay_ms = 0
+reserve_space = false
+layer = "overlay"
+margin_edge = 2
+icon_size = 32
+inactive_scale = 1.0
+magnification_scale = 1.3
+show_dots = true
+show_instance_count = false
+background_opacity = 0.46
+border_width = 1
+shadow = false
+launcher_position = "start"
+launcher_custom_image = "~/.config/noctalia/apps.png"
+pinned = ["org.wezfurlong.wezterm", "org.gnome.Nautilus", "chromium-browser"]
