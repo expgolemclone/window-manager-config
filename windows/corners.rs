@@ -45,6 +45,7 @@ fn patch(id: &str, mut source: String) -> Result<String> {
         let target = match id {
             "windows-11-file-explorer-styler" => "#define CORNERS_WINUI3",
             "windows-11-start-menu-styler" => "#define CORNERS_LAUNCHER",
+            "windows-11-taskbar-styler" => "#define CORNERS_TASKBAR",
             _ => "",
         };
         replace(

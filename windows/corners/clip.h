@@ -74,6 +74,28 @@ struct Clip {
     std::array<float, 4> radii{}, inset{};
     float capsuleHeight = 0;
 
+#ifdef CORNERS_TASKBAR
+    UIElement::GotFocus_revoker gotFocus;
+    UIElement::LostFocus_revoker lostFocus;
+
+    // Inactive Task View islands retain a focused item. Only the active island
+    // raises routed focus events. Paint both states on the same curved path.
+    void trackFocus(UIElement const& item, comp::CompositionColorBrush const& ink,
+                    Media::SolidColorBrush const& active) {
+        auto paint = [ink](auto color) {
+            return [ink, color](Object const&, RoutedEventArgs const&) noexcept {
+                try {
+                    ink.Color(color);
+                } catch (const winrt::hresult_error& ex) {
+                    Wh_Log(L"Frame focus: %08X", ex.code());
+                }
+            };
+        };
+        gotFocus = item.GotFocus(winrt::auto_revoke, paint(active.Color()));
+        lostFocus = item.LostFocus(winrt::auto_revoke, paint(ink.Color()));
+    }
+#endif
+
     void resize(float w, float h) {
         if (w <= 0 || h <= 0) return;
         auto corners = radii;
@@ -140,7 +162,17 @@ std::shared_ptr<Clip> attach(FrameworkElement const& element, Groups& groups) {
             state->inset = {float(t.Left), float(t.Top), float(t.Right), float(t.Bottom)};
             state->ring = compositor.CreatePathGeometry();
             auto shape = compositor.CreateSpriteShape(state->ring);
-            shape.FillBrush(compositor.CreateColorBrush(solid.Color()));
+            auto ink = compositor.CreateColorBrush(solid.Color());
+#ifdef CORNERS_TASKBAR
+            auto focus = literal(groups, FrameworkElement::FocusVisualPrimaryBrushProperty());
+            if (focus && *focus) {
+                if (auto active = focus->template try_as<Media::SolidColorBrush>()) {
+                    state->trackFocus(element, ink, active);
+                    *focus = Media::SolidColorBrush(winrt::Windows::UI::Colors::Transparent());
+                }
+            }
+#endif
+            shape.FillBrush(ink);
             state->frame = compositor.CreateShapeVisual();
             state->frame.Shapes().Append(shape);
         }
